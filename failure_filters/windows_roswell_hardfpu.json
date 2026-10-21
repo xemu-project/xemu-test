@@ -1,0 +1,1595 @@
+{
+  "last_updated_at_xemu_version": "0.8.139",
+  "expected_failures": {
+    "TestNxdkLowLevelCPUTests__FpuTestXiso": {
+      "X87 fld/fstp Precision Control": [
+        {
+          "scope": "Single precision (PC = 00b)",
+          "events": [
+            {
+              "level": "fail",
+              "message": "qword copy 0xfff0000000000000 != 0xc80008f8c0023c2f"
+            },
+            {
+              "level": "fail",
+              "message": "qword copy 0x0000000000000000 != 0x0123456789abcdef"
+            },
+            {
+              "level": "fail",
+              "message": "qword copy 0x3ff0000000000000 != 0x3ff0000000000001"
+            }
+          ]
+        }
+      ]
+    },
+    "TestNxdkLowLevelCPUTests__MmxTestXiso": {
+      "MMX/x87 Aliasing & EMMS": [
+        {
+          "level": "fail",
+          "message": "FP0 expected mantissa 0x1122334455667788 exp 0xFFFF, got 0x1122334455667788 exp 0x0000",
+          "file": "mmx_tests/test_mmx_x87_aliasing.cpp",
+          "line": 66,
+          "t_ms": 645,
+          "fields": {
+            "register": "FP0",
+            "expected_mantissa": "0x1122334455667788",
+            "actual_mantissa": "0x1122334455667788",
+            "expected_exp": "0x0000FFFF",
+            "actual_exp": "0x00000000"
+          }
+        },
+        {
+          "level": "fail",
+          "message": "FP7 expected mantissa 0x8877665544332211 exp 0xFFFF, got 0x8877665544332211 exp 0x0000",
+          "file": "mmx_tests/test_mmx_x87_aliasing.cpp",
+          "line": 80,
+          "t_ms": 649,
+          "fields": {
+            "register": "FP7",
+            "expected_mantissa": "0x8877665544332211",
+            "actual_mantissa": "0x8877665544332211",
+            "expected_exp": "0x0000FFFF",
+            "actual_exp": "0x00000000"
+          }
+        },
+        {
+          "level": "fail",
+          "message": "fld1 without EMMS expected FSW bits 0x0241 (IE+SF+C1), got 0x3800",
+          "file": "mmx_tests/test_mmx_x87_aliasing.cpp",
+          "line": 244,
+          "t_ms": 674,
+          "fields": {
+            "expected_fsw_bits": "0x00000241",
+            "fsw": "0x00003800"
+          }
+        }
+      ]
+    },
+    "TestNxdkLowLevelCPUTests__SseTestXiso": {
+      "SSE Approximations (rcp/rsqrt)": [
+        {
+          "level": "fail",
+          "message": "rcpss(1.000000) expected 0x3F7FF000 got 0x3F800000",
+          "file": "sse_tests/test_sse_approximations.cpp",
+          "line": 111,
+          "t_ms": 403,
+          "fields": {
+            "op": "rcpss",
+            "input": 1.0,
+            "expected": "0x3F7FF000",
+            "actual": "0x3F800000"
+          }
+        },
+        {
+          "level": "fail",
+          "message": "rcpss(2.000000) expected 0x3EFFF000 got 0x3F000000",
+          "file": "sse_tests/test_sse_approximations.cpp",
+          "line": 111,
+          "t_ms": 407,
+          "fields": {
+            "op": "rcpss",
+            "input": 2.0,
+            "expected": "0x3EFFF000",
+            "actual": "0x3F000000"
+          }
+        },
+        {
+          "level": "fail",
+          "message": "rcpss(0.500000) expected 0x3FFFF000 got 0x40000000",
+          "file": "sse_tests/test_sse_approximations.cpp",
+          "line": 111,
+          "t_ms": 411,
+          "fields": {
+            "op": "rcpss",
+            "input": 0.5,
+            "expected": "0x3FFFF000",
+            "actual": "0x40000000"
+          }
+        },
+        {
+          "level": "fail",
+          "message": "rcpss(4.000000) expected 0x3E7FF000 got 0x3E800000",
+          "file": "sse_tests/test_sse_approximations.cpp",
+          "line": 111,
+          "t_ms": 415,
+          "fields": {
+            "op": "rcpss",
+            "input": 4.0,
+            "expected": "0x3E7FF000",
+            "actual": "0x3E800000"
+          }
+        },
+        {
+          "level": "fail",
+          "message": "rcpss(0.250000) expected 0x407FF000 got 0x40800000",
+          "file": "sse_tests/test_sse_approximations.cpp",
+          "line": 111,
+          "t_ms": 420,
+          "fields": {
+            "op": "rcpss",
+            "input": 0.25,
+            "expected": "0x407FF000",
+            "actual": "0x40800000"
+          }
+        },
+        {
+          "level": "fail",
+          "message": "rsqrtss(1.000000) expected 0x3F7FF000 got 0x3F800000",
+          "file": "sse_tests/test_sse_approximations.cpp",
+          "line": 191,
+          "t_ms": 462,
+          "fields": {
+            "op": "rsqrtss",
+            "input": 1.0,
+            "expected": "0x3F7FF000",
+            "actual": "0x3F800000"
+          }
+        },
+        {
+          "level": "fail",
+          "message": "rsqrtss(4.000000) expected 0x3EFFF000 got 0x3F000000",
+          "file": "sse_tests/test_sse_approximations.cpp",
+          "line": 191,
+          "t_ms": 465,
+          "fields": {
+            "op": "rsqrtss",
+            "input": 4.0,
+            "expected": "0x3EFFF000",
+            "actual": "0x3F000000"
+          }
+        },
+        {
+          "level": "fail",
+          "message": "rsqrtss(0.250000) expected 0x3FFFF000 got 0x40000000",
+          "file": "sse_tests/test_sse_approximations.cpp",
+          "line": 191,
+          "t_ms": 469,
+          "fields": {
+            "op": "rsqrtss",
+            "input": 0.25,
+            "expected": "0x3FFFF000",
+            "actual": "0x40000000"
+          }
+        },
+        {
+          "level": "fail",
+          "message": "rsqrtss(16.000000) expected 0x3E7FF000 got 0x3E800000",
+          "file": "sse_tests/test_sse_approximations.cpp",
+          "line": 191,
+          "t_ms": 472,
+          "fields": {
+            "op": "rsqrtss",
+            "input": 16.0,
+            "expected": "0x3E7FF000",
+            "actual": "0x3E800000"
+          }
+        }
+      ]
+    },
+    "TestNxdkLowLevelCPUTests__TestfloatTestXiso": {
+      "TestFloat F32": [
+        {
+          "level": "fail",
+          "message": "f32_add (near_even): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 61,
+          "t_ms": 77,
+          "fields": {
+            "function": "f32_add",
+            "rounding_mode": "near_even",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "f32_add (minMag): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 61,
+          "t_ms": 81,
+          "fields": {
+            "function": "f32_add",
+            "rounding_mode": "minMag",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "f32_add (min): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 61,
+          "t_ms": 88,
+          "fields": {
+            "function": "f32_add",
+            "rounding_mode": "min",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "f32_add (max): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 61,
+          "t_ms": 97,
+          "fields": {
+            "function": "f32_add",
+            "rounding_mode": "max",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "f32_sub (near_even): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 61,
+          "t_ms": 104,
+          "fields": {
+            "function": "f32_sub",
+            "rounding_mode": "near_even",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "f32_sub (minMag): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 61,
+          "t_ms": 110,
+          "fields": {
+            "function": "f32_sub",
+            "rounding_mode": "minMag",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "f32_sub (min): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 61,
+          "t_ms": 115,
+          "fields": {
+            "function": "f32_sub",
+            "rounding_mode": "min",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "f32_sub (max): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 61,
+          "t_ms": 118,
+          "fields": {
+            "function": "f32_sub",
+            "rounding_mode": "max",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "f32_mul (near_even): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 61,
+          "t_ms": 123,
+          "fields": {
+            "function": "f32_mul",
+            "rounding_mode": "near_even",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "f32_mul (minMag): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 61,
+          "t_ms": 129,
+          "fields": {
+            "function": "f32_mul",
+            "rounding_mode": "minMag",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "f32_mul (min): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 61,
+          "t_ms": 135,
+          "fields": {
+            "function": "f32_mul",
+            "rounding_mode": "min",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "f32_mul (max): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 61,
+          "t_ms": 143,
+          "fields": {
+            "function": "f32_mul",
+            "rounding_mode": "max",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "f32_div (near_even): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 61,
+          "t_ms": 148,
+          "fields": {
+            "function": "f32_div",
+            "rounding_mode": "near_even",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "f32_div (minMag): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 61,
+          "t_ms": 155,
+          "fields": {
+            "function": "f32_div",
+            "rounding_mode": "minMag",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "f32_div (min): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 61,
+          "t_ms": 163,
+          "fields": {
+            "function": "f32_div",
+            "rounding_mode": "min",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "f32_div (max): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 61,
+          "t_ms": 168,
+          "fields": {
+            "function": "f32_div",
+            "rounding_mode": "max",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "f32_sqrt (near_even): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 90,
+          "t_ms": 174,
+          "fields": {
+            "function": "f32_sqrt",
+            "rounding_mode": "near_even",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "f32_sqrt (minMag): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 90,
+          "t_ms": 181,
+          "fields": {
+            "function": "f32_sqrt",
+            "rounding_mode": "minMag",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "f32_sqrt (min): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 90,
+          "t_ms": 187,
+          "fields": {
+            "function": "f32_sqrt",
+            "rounding_mode": "min",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "f32_sqrt (max): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 90,
+          "t_ms": 191,
+          "fields": {
+            "function": "f32_sqrt",
+            "rounding_mode": "max",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "f32_eq: 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 116,
+          "t_ms": 197,
+          "fields": {
+            "function": "f32_eq",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "f32_le: 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 116,
+          "t_ms": 201,
+          "fields": {
+            "function": "f32_le",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "f32_lt: 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 116,
+          "t_ms": 205,
+          "fields": {
+            "function": "f32_lt",
+            "errors": 20
+          }
+        }
+      ],
+      "TestFloat F64": [
+        {
+          "level": "fail",
+          "message": "f64_add (near_even): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 142,
+          "t_ms": 288,
+          "fields": {
+            "function": "f64_add",
+            "rounding_mode": "near_even",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "f64_add (minMag): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 142,
+          "t_ms": 293,
+          "fields": {
+            "function": "f64_add",
+            "rounding_mode": "minMag",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "f64_add (min): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 142,
+          "t_ms": 300,
+          "fields": {
+            "function": "f64_add",
+            "rounding_mode": "min",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "f64_add (max): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 142,
+          "t_ms": 307,
+          "fields": {
+            "function": "f64_add",
+            "rounding_mode": "max",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "f64_sub (near_even): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 142,
+          "t_ms": 313,
+          "fields": {
+            "function": "f64_sub",
+            "rounding_mode": "near_even",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "f64_sub (minMag): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 142,
+          "t_ms": 319,
+          "fields": {
+            "function": "f64_sub",
+            "rounding_mode": "minMag",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "f64_sub (min): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 142,
+          "t_ms": 326,
+          "fields": {
+            "function": "f64_sub",
+            "rounding_mode": "min",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "f64_sub (max): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 142,
+          "t_ms": 333,
+          "fields": {
+            "function": "f64_sub",
+            "rounding_mode": "max",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "f64_mul (near_even): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 142,
+          "t_ms": 341,
+          "fields": {
+            "function": "f64_mul",
+            "rounding_mode": "near_even",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "f64_mul (minMag): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 142,
+          "t_ms": 347,
+          "fields": {
+            "function": "f64_mul",
+            "rounding_mode": "minMag",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "f64_mul (min): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 142,
+          "t_ms": 355,
+          "fields": {
+            "function": "f64_mul",
+            "rounding_mode": "min",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "f64_mul (max): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 142,
+          "t_ms": 361,
+          "fields": {
+            "function": "f64_mul",
+            "rounding_mode": "max",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "f64_div (near_even): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 142,
+          "t_ms": 367,
+          "fields": {
+            "function": "f64_div",
+            "rounding_mode": "near_even",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "f64_div (minMag): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 142,
+          "t_ms": 374,
+          "fields": {
+            "function": "f64_div",
+            "rounding_mode": "minMag",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "f64_div (min): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 142,
+          "t_ms": 382,
+          "fields": {
+            "function": "f64_div",
+            "rounding_mode": "min",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "f64_div (max): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 142,
+          "t_ms": 390,
+          "fields": {
+            "function": "f64_div",
+            "rounding_mode": "max",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "f64_sqrt (near_even): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 171,
+          "t_ms": 399,
+          "fields": {
+            "function": "f64_sqrt",
+            "rounding_mode": "near_even",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "f64_sqrt (minMag): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 171,
+          "t_ms": 403,
+          "fields": {
+            "function": "f64_sqrt",
+            "rounding_mode": "minMag",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "f64_sqrt (min): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 171,
+          "t_ms": 412,
+          "fields": {
+            "function": "f64_sqrt",
+            "rounding_mode": "min",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "f64_sqrt (max): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 171,
+          "t_ms": 417,
+          "fields": {
+            "function": "f64_sqrt",
+            "rounding_mode": "max",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "f64_eq: 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 197,
+          "t_ms": 423,
+          "fields": {
+            "function": "f64_eq",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "f64_le: 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 197,
+          "t_ms": 430,
+          "fields": {
+            "function": "f64_le",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "f64_lt: 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 197,
+          "t_ms": 438,
+          "fields": {
+            "function": "f64_lt",
+            "errors": 20
+          }
+        }
+      ],
+      "TestFloat ExtF80": [
+        {
+          "level": "fail",
+          "message": "extF80_add (prec 32, near_even): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 232,
+          "t_ms": 509,
+          "fields": {
+            "function": "extF80_add",
+            "precision": 32,
+            "rounding_mode": "near_even",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "extF80_add (prec 32, minMag): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 232,
+          "t_ms": 548,
+          "fields": {
+            "function": "extF80_add",
+            "precision": 32,
+            "rounding_mode": "minMag",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "extF80_add (prec 32, min): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 232,
+          "t_ms": 553,
+          "fields": {
+            "function": "extF80_add",
+            "precision": 32,
+            "rounding_mode": "min",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "extF80_add (prec 32, max): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 232,
+          "t_ms": 560,
+          "fields": {
+            "function": "extF80_add",
+            "precision": 32,
+            "rounding_mode": "max",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "extF80_add (prec 64, near_even): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 232,
+          "t_ms": 570,
+          "fields": {
+            "function": "extF80_add",
+            "precision": 64,
+            "rounding_mode": "near_even",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "extF80_add (prec 64, minMag): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 232,
+          "t_ms": 581,
+          "fields": {
+            "function": "extF80_add",
+            "precision": 64,
+            "rounding_mode": "minMag",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "extF80_add (prec 64, min): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 232,
+          "t_ms": 589,
+          "fields": {
+            "function": "extF80_add",
+            "precision": 64,
+            "rounding_mode": "min",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "extF80_add (prec 64, max): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 232,
+          "t_ms": 597,
+          "fields": {
+            "function": "extF80_add",
+            "precision": 64,
+            "rounding_mode": "max",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "extF80_add (prec 80, near_even): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 232,
+          "t_ms": 606,
+          "fields": {
+            "function": "extF80_add",
+            "precision": 80,
+            "rounding_mode": "near_even",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "extF80_add (prec 80, minMag): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 232,
+          "t_ms": 614,
+          "fields": {
+            "function": "extF80_add",
+            "precision": 80,
+            "rounding_mode": "minMag",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "extF80_add (prec 80, min): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 232,
+          "t_ms": 623,
+          "fields": {
+            "function": "extF80_add",
+            "precision": 80,
+            "rounding_mode": "min",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "extF80_add (prec 80, max): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 232,
+          "t_ms": 631,
+          "fields": {
+            "function": "extF80_add",
+            "precision": 80,
+            "rounding_mode": "max",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "extF80_sub (prec 32, near_even): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 232,
+          "t_ms": 638,
+          "fields": {
+            "function": "extF80_sub",
+            "precision": 32,
+            "rounding_mode": "near_even",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "extF80_sub (prec 32, minMag): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 232,
+          "t_ms": 647,
+          "fields": {
+            "function": "extF80_sub",
+            "precision": 32,
+            "rounding_mode": "minMag",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "extF80_sub (prec 32, min): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 232,
+          "t_ms": 656,
+          "fields": {
+            "function": "extF80_sub",
+            "precision": 32,
+            "rounding_mode": "min",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "extF80_sub (prec 32, max): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 232,
+          "t_ms": 661,
+          "fields": {
+            "function": "extF80_sub",
+            "precision": 32,
+            "rounding_mode": "max",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "extF80_sub (prec 64, near_even): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 232,
+          "t_ms": 671,
+          "fields": {
+            "function": "extF80_sub",
+            "precision": 64,
+            "rounding_mode": "near_even",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "extF80_sub (prec 64, minMag): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 232,
+          "t_ms": 680,
+          "fields": {
+            "function": "extF80_sub",
+            "precision": 64,
+            "rounding_mode": "minMag",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "extF80_sub (prec 64, min): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 232,
+          "t_ms": 688,
+          "fields": {
+            "function": "extF80_sub",
+            "precision": 64,
+            "rounding_mode": "min",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "extF80_sub (prec 64, max): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 232,
+          "t_ms": 695,
+          "fields": {
+            "function": "extF80_sub",
+            "precision": 64,
+            "rounding_mode": "max",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "extF80_sub (prec 80, near_even): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 232,
+          "t_ms": 704,
+          "fields": {
+            "function": "extF80_sub",
+            "precision": 80,
+            "rounding_mode": "near_even",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "extF80_sub (prec 80, minMag): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 232,
+          "t_ms": 713,
+          "fields": {
+            "function": "extF80_sub",
+            "precision": 80,
+            "rounding_mode": "minMag",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "extF80_sub (prec 80, min): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 232,
+          "t_ms": 718,
+          "fields": {
+            "function": "extF80_sub",
+            "precision": 80,
+            "rounding_mode": "min",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "extF80_sub (prec 80, max): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 232,
+          "t_ms": 727,
+          "fields": {
+            "function": "extF80_sub",
+            "precision": 80,
+            "rounding_mode": "max",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "extF80_mul (prec 32, near_even): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 232,
+          "t_ms": 736,
+          "fields": {
+            "function": "extF80_mul",
+            "precision": 32,
+            "rounding_mode": "near_even",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "extF80_mul (prec 32, minMag): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 232,
+          "t_ms": 744,
+          "fields": {
+            "function": "extF80_mul",
+            "precision": 32,
+            "rounding_mode": "minMag",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "extF80_mul (prec 32, min): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 232,
+          "t_ms": 750,
+          "fields": {
+            "function": "extF80_mul",
+            "precision": 32,
+            "rounding_mode": "min",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "extF80_mul (prec 32, max): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 232,
+          "t_ms": 758,
+          "fields": {
+            "function": "extF80_mul",
+            "precision": 32,
+            "rounding_mode": "max",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "extF80_mul (prec 64, near_even): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 232,
+          "t_ms": 766,
+          "fields": {
+            "function": "extF80_mul",
+            "precision": 64,
+            "rounding_mode": "near_even",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "extF80_mul (prec 64, minMag): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 232,
+          "t_ms": 774,
+          "fields": {
+            "function": "extF80_mul",
+            "precision": 64,
+            "rounding_mode": "minMag",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "extF80_mul (prec 64, min): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 232,
+          "t_ms": 782,
+          "fields": {
+            "function": "extF80_mul",
+            "precision": 64,
+            "rounding_mode": "min",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "extF80_mul (prec 64, max): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 232,
+          "t_ms": 789,
+          "fields": {
+            "function": "extF80_mul",
+            "precision": 64,
+            "rounding_mode": "max",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "extF80_mul (prec 80, near_even): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 232,
+          "t_ms": 797,
+          "fields": {
+            "function": "extF80_mul",
+            "precision": 80,
+            "rounding_mode": "near_even",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "extF80_mul (prec 80, minMag): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 232,
+          "t_ms": 804,
+          "fields": {
+            "function": "extF80_mul",
+            "precision": 80,
+            "rounding_mode": "minMag",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "extF80_mul (prec 80, min): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 232,
+          "t_ms": 812,
+          "fields": {
+            "function": "extF80_mul",
+            "precision": 80,
+            "rounding_mode": "min",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "extF80_mul (prec 80, max): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 232,
+          "t_ms": 821,
+          "fields": {
+            "function": "extF80_mul",
+            "precision": 80,
+            "rounding_mode": "max",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "extF80_div (prec 32, near_even): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 232,
+          "t_ms": 832,
+          "fields": {
+            "function": "extF80_div",
+            "precision": 32,
+            "rounding_mode": "near_even",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "extF80_div (prec 32, minMag): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 232,
+          "t_ms": 840,
+          "fields": {
+            "function": "extF80_div",
+            "precision": 32,
+            "rounding_mode": "minMag",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "extF80_div (prec 32, min): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 232,
+          "t_ms": 847,
+          "fields": {
+            "function": "extF80_div",
+            "precision": 32,
+            "rounding_mode": "min",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "extF80_div (prec 32, max): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 232,
+          "t_ms": 854,
+          "fields": {
+            "function": "extF80_div",
+            "precision": 32,
+            "rounding_mode": "max",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "extF80_div (prec 64, near_even): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 232,
+          "t_ms": 862,
+          "fields": {
+            "function": "extF80_div",
+            "precision": 64,
+            "rounding_mode": "near_even",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "extF80_div (prec 64, minMag): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 232,
+          "t_ms": 870,
+          "fields": {
+            "function": "extF80_div",
+            "precision": 64,
+            "rounding_mode": "minMag",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "extF80_div (prec 64, min): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 232,
+          "t_ms": 877,
+          "fields": {
+            "function": "extF80_div",
+            "precision": 64,
+            "rounding_mode": "min",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "extF80_div (prec 64, max): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 232,
+          "t_ms": 883,
+          "fields": {
+            "function": "extF80_div",
+            "precision": 64,
+            "rounding_mode": "max",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "extF80_div (prec 80, near_even): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 232,
+          "t_ms": 889,
+          "fields": {
+            "function": "extF80_div",
+            "precision": 80,
+            "rounding_mode": "near_even",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "extF80_div (prec 80, minMag): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 232,
+          "t_ms": 896,
+          "fields": {
+            "function": "extF80_div",
+            "precision": 80,
+            "rounding_mode": "minMag",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "extF80_div (prec 80, min): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 232,
+          "t_ms": 900,
+          "fields": {
+            "function": "extF80_div",
+            "precision": 80,
+            "rounding_mode": "min",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "extF80_div (prec 80, max): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 232,
+          "t_ms": 908,
+          "fields": {
+            "function": "extF80_div",
+            "precision": 80,
+            "rounding_mode": "max",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "extF80_sqrt (prec 32, near_even): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 271,
+          "t_ms": 916,
+          "fields": {
+            "function": "extF80_sqrt",
+            "precision": 32,
+            "rounding_mode": "near_even",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "extF80_sqrt (prec 32, minMag): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 271,
+          "t_ms": 922,
+          "fields": {
+            "function": "extF80_sqrt",
+            "precision": 32,
+            "rounding_mode": "minMag",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "extF80_sqrt (prec 32, min): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 271,
+          "t_ms": 926,
+          "fields": {
+            "function": "extF80_sqrt",
+            "precision": 32,
+            "rounding_mode": "min",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "extF80_sqrt (prec 32, max): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 271,
+          "t_ms": 933,
+          "fields": {
+            "function": "extF80_sqrt",
+            "precision": 32,
+            "rounding_mode": "max",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "extF80_sqrt (prec 64, near_even): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 271,
+          "t_ms": 942,
+          "fields": {
+            "function": "extF80_sqrt",
+            "precision": 64,
+            "rounding_mode": "near_even",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "extF80_sqrt (prec 64, minMag): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 271,
+          "t_ms": 949,
+          "fields": {
+            "function": "extF80_sqrt",
+            "precision": 64,
+            "rounding_mode": "minMag",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "extF80_sqrt (prec 64, min): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 271,
+          "t_ms": 955,
+          "fields": {
+            "function": "extF80_sqrt",
+            "precision": 64,
+            "rounding_mode": "min",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "extF80_sqrt (prec 64, max): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 271,
+          "t_ms": 961,
+          "fields": {
+            "function": "extF80_sqrt",
+            "precision": 64,
+            "rounding_mode": "max",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "extF80_sqrt (prec 80, near_even): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 271,
+          "t_ms": 969,
+          "fields": {
+            "function": "extF80_sqrt",
+            "precision": 80,
+            "rounding_mode": "near_even",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "extF80_sqrt (prec 80, minMag): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 271,
+          "t_ms": 978,
+          "fields": {
+            "function": "extF80_sqrt",
+            "precision": 80,
+            "rounding_mode": "minMag",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "extF80_sqrt (prec 80, min): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 271,
+          "t_ms": 985,
+          "fields": {
+            "function": "extF80_sqrt",
+            "precision": 80,
+            "rounding_mode": "min",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "extF80_sqrt (prec 80, max): 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 271,
+          "t_ms": 990,
+          "fields": {
+            "function": "extF80_sqrt",
+            "precision": 80,
+            "rounding_mode": "max",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "extF80_eq: 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 300,
+          "t_ms": 995,
+          "fields": {
+            "function": "extF80_eq",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "extF80_le: 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 300,
+          "t_ms": 1001,
+          "fields": {
+            "function": "extF80_le",
+            "errors": 20
+          }
+        },
+        {
+          "level": "fail",
+          "message": "extF80_lt: 20 error(s)",
+          "file": "testfloat_tests/testfloat_test_common.cpp",
+          "line": 300,
+          "t_ms": 1006,
+          "fields": {
+            "function": "extF80_lt",
+            "errors": 20
+          }
+        }
+      ]
+    },
+    "TestNxdkLowLevelNV2ATests__M2mfTestXiso": {
+      "M2MF Causal Chained Transfers": [
+        {
+          "level": "fail",
+          "message": "Intermediate Buffer B did not receive expected data from A.",
+          "file": "m2mf_tests/test_m2mf_batching_causal_chain.cpp",
+          "line": 74,
+          "t_ms": 658
+        }
+      ],
+      "M2MF Batched Independent Transfers": [
+        {
+          "level": "fail",
+          "message": "Batched transfer chunk 0 data mismatch.",
+          "file": "m2mf_tests/test_m2mf_batching_independent.cpp",
+          "line": 64,
+          "t_ms": 711
+        }
+      ],
+      "M2MF Notifier Completion Record": [
+        {
+          "level": "fail",
+          "message": "PTIMER timestamp was not written by hardware.",
+          "file": "m2mf_tests/test_m2mf_notifier_record.cpp",
+          "line": 70,
+          "t_ms": 1206
+        }
+      ],
+      "M2MF Notifier Context Switching": [
+        {
+          "level": "fail",
+          "message": "Live notifier timestamp did not advance.",
+          "file": "m2mf_tests/test_m2mf_notifier_switching.cpp",
+          "line": 104,
+          "t_ms": 1280
+        }
+      ]
+    }
+  }
+}
