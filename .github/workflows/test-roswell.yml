@@ -128,13 +128,33 @@ jobs:
           retention-days: 1
 
   test-roswell:
-    name: Test (${{ matrix.os }})
+    name: Test (${{ matrix.os }}, ${{ matrix.fpu }} FPU)
     needs: prepare-data
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
+        fpu: [soft, hard]
+        include:
+          - os: ubuntu-latest
+            fpu: soft
+            failure_filter: failure_filters/linux_roswell_softfpu.json
+          - os: ubuntu-latest
+            fpu: hard
+            failure_filter: failure_filters/linux_roswell_hardfpu.json
+          - os: windows-latest
+            fpu: soft
+            failure_filter: failure_filters/windows_roswell_softfpu.json
+          - os: windows-latest
+            fpu: hard
+            failure_filter: failure_filters/windows_roswell_hardfpu.json
+          - os: macos-latest
+            fpu: soft
+            failure_filter: failure_filters/macos_roswell_softfpu.json
+          - os: macos-latest
+            fpu: hard
+            failure_filter: failure_filters/macos_roswell_hardfpu.json
     steps:
       - name: Checkout Code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -308,8 +328,8 @@ jobs:
                   --ffmpeg /usr/bin/ffmpeg \
                   --ci-summary-omit-innermost-passed-subtests \
                   -v \
-                  --no-hard-fpu \
-                  --failure-filter failure_filters/linux_roswell_softfpu.json \
+                  ${{ matrix.fpu == 'soft' && '--no-hard-fpu' || '' }} \
+                  --failure-filter ${{ matrix.failure_filter }} \
                   assets/xemu \
                   private \
                   results
@@ -322,10 +342,12 @@ jobs:
               "-m", "xemutest",
               "--no-mcpx",
               "--sysram", "128",
-              "--no-hard-fpu",
-              "--failure-filter", "failure_filters/windows_roswell_softfpu.json",
+              "--failure-filter", "${{ matrix.failure_filter }}",
               "--ci-summary-omit-innermost-passed-subtests"
           )
+          if ("${{ matrix.fpu }}" -eq "soft") {
+              $args += "--no-hard-fpu"
+          }
           $ffmpegPath = "${{ steps.setup-ffmpeg.outputs.ffmpeg-path }}"
           if ($ffmpegPath) {
               $args += @("--ffmpeg", "$ffmpegPath/ffmpeg.exe")
@@ -348,7 +370,8 @@ jobs:
               --sysram 128 \
               --ci-summary-omit-innermost-passed-subtests \
               -v \
-              --failure-filter failure_filters/macos_roswell.json \
+              ${{ matrix.fpu == 'soft' && '--no-hard-fpu' || '' }} \
+              --failure-filter ${{ matrix.failure_filter }} \
               assets/xemu.app/Contents/MacOS/xemu \
               private \
               results
@@ -393,7 +416,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: crash-dumps-${{ matrix.os }}
+          name: crash-dumps-${{ matrix.os }}${{ matrix.fpu == 'hard' && '-hardfpu' || '' }}
           path: crash_dumps
           if-no-files-found: ignore
           retention-days: 5
@@ -402,5 +425,5 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: '!cancelled()'
         with:
-          name: results-${{ matrix.os }}
+          name: results-${{ matrix.os }}${{ matrix.fpu == 'hard' && '-hardfpu' || '' }}
           path: results
