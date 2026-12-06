@@ -55,7 +55,7 @@ jobs:
       - name: Build test data
         run: bash ./scripts/build_test_data.sh
       - name: Install the latest version of uv
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - name: Build wheel
         run: uv build
       - name: Get package info
