@@ -278,7 +278,7 @@ jobs:
 
       - name: Setup Windows Display & Dependencies (Mesa)
         if: runner.os == 'Windows'
-        uses: f3d-app/install-mesa-windows-action@v3
+        uses: f3d-app/install-mesa-windows-action@v4
         with:
           path: ${{ github.workspace }}/assets
 
