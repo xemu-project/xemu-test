@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING, Any
 from urllib.parse import quote
 
 from xemutest import Environment, TestResult, TestStatus, XemuTestBase
+from xemutest.errors import ResultsFileMissingError
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -124,7 +125,17 @@ class NxdkLowLevelCPUTestsBase(XemuTestBase):
         self.xbox_results_path = "results"
 
     def analyze_results(self):
-        results = self._fetch_results()
+        try:
+            results = self._fetch_results()
+        except json.JSONDecodeError as err:
+            if not self.xemu_manager.timed_out:
+                raise
+            self._add_timeout_result(
+                f"results.json is incomplete and could not be parsed ({err})."
+                " See the raw file in the test results."
+            )
+            self.update_test_results_from_subtests()
+            return
 
         failure_filter = FailureFilter(self.get_failure_filter())
 
@@ -211,12 +222,27 @@ class NxdkLowLevelCPUTestsBase(XemuTestBase):
                 test_case.message += "<br>"
             test_case.message += f"{_build_result_summary(result_count_by_status)}"
 
+        if self.xemu_manager.timed_out:
+            self._add_timeout_result(
+                "results.json is complete, but the test program did not shut down."
+            )
+
         self.update_test_results_from_subtests()
 
-    def _fetch_results(self) -> dict[str, Any] | None:
+    def _add_timeout_result(self, details: str) -> None:
+        message = (
+            f"xemu was terminated after the {self.xemu_manager.timeout}s timeout;"
+            f" {details}"
+        )
+        logger.error(message)
+        self.add_subtest_result("xemu timed out", TestStatus.FAILED, message=message)
+
+    def _fetch_results(self) -> dict[str, Any]:
         results_file = self.results_path / "results.json"
         if not results_file.exists():
-            return None
+            raise ResultsFileMissingError(
+                results_file, timed_out=self.xemu_manager.timed_out
+            )
 
         with open(results_file) as infile:
             return json.load(infile)

@@ -24,3 +24,11 @@ class XemuWindowNotFoundError(XemuTestError):
 
     def __init__(self) -> None:
         super().__init__("Failed to find main xemu window...")
+
+
+class ResultsFileMissingError(XemuTestError, FileNotFoundError):
+    """The test did not produce its results file."""
+
+    def __init__(self, path: object, *, timed_out: bool) -> None:
+        reason = " (xemu timed out)" if timed_out else ""
+        super().__init__(f"Results file {path} was not produced{reason}")
