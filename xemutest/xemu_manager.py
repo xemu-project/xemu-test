@@ -47,6 +47,7 @@ class XemuManager:
         self.iso_path: Path | None = None
         self.timeout = timeout_seconds
         self.exit_status = None
+        self.timed_out = False
         self.video_capture: VideoCapture | None = None
 
         assert self.flash_path.is_file()
@@ -103,6 +104,8 @@ hard_fpu = {"true" if self.test_env.hard_fpu else "false"}
         log.debug(
             "Launching xemu with command %s from directory %s", repr(c), Path.cwd()
         )
+        self.exit_status = None
+        self.timed_out = False
         start = time.time()
         xemu = subprocess.Popen(c, stdout=log_file, stderr=subprocess.STDOUT)
 
@@ -152,6 +155,7 @@ hard_fpu = {"true" if self.test_env.hard_fpu else "false"}
             now = time.time()
             if (now - start) > self.timeout:
                 log.warning("Timeout exceeded. Terminating.")
+                self.timed_out = True
                 xemu.kill()
                 xemu.wait()
                 break
