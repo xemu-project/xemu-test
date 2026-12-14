@@ -9,7 +9,14 @@ from typing import TYPE_CHECKING, Any
 from urllib.parse import quote
 
 from xemutest import Environment, TestResult, TestStatus, XemuTestBase
+from xemutest.test_base import most_severe_status
 from xemutest.errors import ResultsFileMissingError
+from xemutest.failure_filter import (
+    EVENT_LEVEL_TO_STATUS,
+    STALE_ENTRY_MESSAGE,
+    STALE_TEST_MESSAGE,
+    FailureFilter,
+)
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -20,75 +27,12 @@ _CONFIG: str = """log_path = c:\\results\\results.json
 shutdown = true
 """
 
-_RESULT_TO_STATUS: dict[str, TestStatus] = {
-    "pass": TestStatus.PASSED,
-    "fail": TestStatus.FAILED,
-}
-
-
-class FailureFilter:
-    """Filters results for this test suite."""
-
-    def __init__(self, expected_failures: dict[str, list[Any]]) -> None:
-        # Map of test name to expected failure matchers.
-        self.expected_failures: dict[str, dict[str, Any]] = {}
-
-        if not expected_failures:
-            return
-
-        # For convenience, the filter entries associated with this suite are expressed as raw results.
-        # Convert the {test: list[states]} to {test: {message: expected_state}}
-
-        for test_key, event_filters in expected_failures.items():
-            test_filter = {}
-            for event_filter in event_filters:
-                scope_name = event_filter.get("scope")
-                if not scope_name:
-                    test_filter[event_filter["message"]] = event_filter["level"]
-                    continue
-
-                # Flatten scoped events.
-                if event_filter.get("events") is None:
-                    msg = f"Scoped failure filter missing events container. {expected_failures}"
-                    raise ValueError(msg)
-
-                for item in event_filter["events"]:
-                    event_key = item["message"]
-                    test_filter[f"{scope_name}::{event_key}"] = item["level"]
-
-            self.expected_failures[test_key] = test_filter
-
-    def check(
-        self, test_name: str, event_key: str, status: TestStatus
-    ) -> tuple[TestStatus, str]:
-        events = self.expected_failures.get(test_name, {})
-
-        expected = events.get(event_key)
-        if expected is None:
-            return status, ""
-
-        expected_status = _RESULT_TO_STATUS.get(str(expected))
-        if status != expected_status:
-            return (
-                TestStatus.UNEXPECTED_FILTER_MISMATCH,
-                f"Failure filter expected {expected} but status was {status}",
-            )
-
-        if status == TestStatus.FAILED:
-            return TestStatus.FAILURE_SUPPRESSED, "Failure filter applied"
-
-        return status, ""
-
 
 def _reduce_test_status(result_count_by_status: dict[TestStatus, int]) -> TestStatus:
-    if result_count_by_status.get(TestStatus.FAILED):
-        return TestStatus.FAILED
-    if result_count_by_status.get(TestStatus.UNEXPECTED_FILTER_MISMATCH):
-        return TestStatus.UNEXPECTED_FILTER_MISMATCH
-    if result_count_by_status.get(TestStatus.FAILURE_SUPPRESSED):
-        return TestStatus.FAILURE_SUPPRESSED
-
-    return TestStatus.PASSED
+    statuses = [status for status, count in result_count_by_status.items() if count]
+    if not statuses:
+        return TestStatus.PASSED
+    return most_severe_status(statuses)
 
 
 def _build_result_summary(result_count_by_status: dict[TestStatus, int]) -> str:
@@ -97,6 +41,8 @@ def _build_result_summary(result_count_by_status: dict[TestStatus, int]) -> str:
         TestStatus.PASSED,
         TestStatus.FAILED,
         TestStatus.UNEXPECTED_FILTER_MISMATCH,
+        TestStatus.EXPECTED_FAILURE_NOT_OBSERVED,
+        TestStatus.EXPECTED_FAILURE_NOT_OBSERVED_WARNING,
         TestStatus.FAILURE_SUPPRESSED,
     ]:
         count = result_count_by_status.get(status)
@@ -137,7 +83,10 @@ class NxdkLowLevelNV2ATestsBase(XemuTestBase):
             self.update_test_results_from_subtests()
             return
 
-        failure_filter = FailureFilter(self.get_failure_filter())
+        failure_filter = FailureFilter(
+            self.get_failure_filter(),
+            warn_on_stale=self.test_env.warn_on_stale_failure_filter,
+        )
 
         location_url_base = results.get("location_url_base")
 
@@ -151,7 +100,7 @@ class NxdkLowLevelNV2ATestsBase(XemuTestBase):
             return location_url
 
         for test in results["tests"]:
-            status = _RESULT_TO_STATUS.get(test["result"], TestStatus.UNVERIFIED)
+            status = EVENT_LEVEL_TO_STATUS.get(test["result"], TestStatus.UNVERIFIED)
 
             duration_str = test.get("duration_ms", "")
             if duration_str:
@@ -176,7 +125,7 @@ class NxdkLowLevelNV2ATestsBase(XemuTestBase):
                 event: dict[str, Any],
                 scope_name: str = "",
             ) -> TestResult:
-                status = _RESULT_TO_STATUS.get(event["level"])
+                status = EVENT_LEVEL_TO_STATUS.get(event["level"])
                 if status is None:
                     return
 
@@ -217,10 +166,23 @@ class NxdkLowLevelNV2ATestsBase(XemuTestBase):
                         scope_name=scope_name,
                     )
 
+            for event_key in failure_filter.unobserved_events(test_case.name):
+                result_count_by_status[failure_filter.stale_status] += 1
+                test_case.add_subresult(
+                    event_key, failure_filter.stale_status, message=STALE_ENTRY_MESSAGE
+                )
+
             test_case.status = _reduce_test_status(result_count_by_status)
             if test_case.message:
                 test_case.message += "<br>"
             test_case.message += f"{_build_result_summary(result_count_by_status)}"
+
+        for test_name in failure_filter.unobserved_tests(
+            {test["name"] for test in results["tests"]}
+        ):
+            self.add_subtest_result(
+                test_name, failure_filter.stale_status, message=STALE_TEST_MESSAGE
+            )
 
         if self.xemu_manager.timed_out:
             self._add_timeout_result(
@@ -235,13 +197,15 @@ class NxdkLowLevelNV2ATestsBase(XemuTestBase):
             f" {details}"
         )
         logger.error(message)
-        self.add_subtest_result("xemu timed out", TestStatus.FAILED, message=message)
+        self.add_subtest_result("xemu timed out", TestStatus.ERROR, message=message)
 
     def _fetch_results(self) -> dict[str, Any]:
         results_file = self.results_path / "results.json"
         if not results_file.exists():
             raise ResultsFileMissingError(
-                results_file, timed_out=self.xemu_manager.timed_out
+                results_file,
+                timed_out=self.xemu_manager.timed_out,
+                exit_status=self.xemu_manager.exit_status,
             )
 
         with open(results_file) as infile:

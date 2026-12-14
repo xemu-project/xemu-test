@@ -32,10 +32,63 @@ class TestStatus(StrEnum):
     UNEXPECTED_FILTER_MISMATCH = (
         auto()
     )  # Test matched an expected failure filter but passed
+    # A failure filter entry did not match any result, so the filter is stale.
+    EXPECTED_FAILURE_NOT_OBSERVED = auto()
+    # As EXPECTED_FAILURE_NOT_OBSERVED, but reported as a warning.
+    EXPECTED_FAILURE_NOT_OBSERVED_WARNING = auto()
+    # The harness could not produce a trustworthy result (e.g., xemu timed out or
+    # the results file is missing), as opposed to the test reporting a failure.
+    ERROR = auto()
 
     @property
     def is_failure(self) -> bool:
-        return self in (TestStatus.FAILED, TestStatus.UNEXPECTED_FILTER_MISMATCH)
+        return self in (
+            TestStatus.FAILED,
+            TestStatus.UNEXPECTED_FILTER_MISMATCH,
+            TestStatus.EXPECTED_FAILURE_NOT_OBSERVED,
+            TestStatus.ERROR,
+        )
+
+    @property
+    def is_warning(self) -> bool:
+        return self == TestStatus.EXPECTED_FAILURE_NOT_OBSERVED_WARNING
+
+    @property
+    def needs_attention(self) -> bool:
+        return self.is_failure or self.is_warning
+
+    @property
+    def severity(self) -> int:
+        """Rank of this status; lower is more severe."""
+        return STATUS_SEVERITY_ORDER.index(self)
+
+
+# Most severe first. A parent result takes the most severe status of its
+# subresults, so a result is PASSED if any subresult passed and none needs
+# attention, and UNVERIFIED only if nothing was verified.
+STATUS_SEVERITY_ORDER = [
+    TestStatus.ERROR,
+    TestStatus.FAILED,
+    TestStatus.UNEXPECTED_FILTER_MISMATCH,
+    TestStatus.EXPECTED_FAILURE_NOT_OBSERVED,
+    TestStatus.EXPECTED_FAILURE_NOT_OBSERVED_WARNING,
+    TestStatus.FAILURE_SUPPRESSED,
+    TestStatus.PASSED,
+    TestStatus.UNVERIFIED,
+    TestStatus.RUNNING,
+]
+
+
+def most_severe_status(statuses) -> TestStatus:
+    """Returns the most severe of `statuses`, or UNVERIFIED if there are none."""
+    return min(
+        statuses, key=lambda status: status.severity, default=TestStatus.UNVERIFIED
+    )
+
+
+def describe_exception(e: BaseException) -> str:
+    message = str(e)
+    return f"{type(e).__name__}: {message}" if message else type(e).__name__
 
 
 @dataclass
@@ -65,13 +118,22 @@ class TestResult:
         """Add a subresult result to this TestResult."""
         subresult = TestResult(name, status, message, duration, location_url)
         self.subtests.append(subresult)
-        if status == TestStatus.FAILED:
-            self.status = TestStatus.FAILED
+        if status.needs_attention and status.severity < self.status.severity:
+            self.status = status
 
         return subresult
 
+    def iter_leaves(self, parent_path: str = ""):
+        """Yields (path, result) for every result that has no subtests."""
+        path = f"{parent_path}::{self.name}" if parent_path else self.name
+        if not self.subtests:
+            yield path, self
+            return
+        for subtest in self.subtests:
+            yield from subtest.iter_leaves(path)
 
-def _load_failure_filters(json_path: PathLike | None) -> dict[str, Any]:
+
+def load_failure_filters(json_path: PathLike | None) -> dict[str, Any]:
     if not json_path:
         return {}
 
@@ -92,8 +154,11 @@ class TestBase:
         self.test_env = test_env
         self.results_path = Path(results_path)
         self._test_result: TestResult | None = None
+        # Set when the test looks up its failure filter entries, so that entries
+        # for tests that never use them can be reported as stale.
+        self.used_failure_filter = False
 
-        self._failure_filter_registry = _load_failure_filters(
+        self._failure_filter_registry = load_failure_filters(
             self.test_env.failure_filter_path
         )
 
@@ -112,10 +177,14 @@ class TestBase:
             self.analyze_results()
             if self._test_result.status == TestStatus.RUNNING:
                 self._test_result.status = TestStatus.PASSED
-        except Exception as e:
-            log.exception("Test failed with exception")
+        except AssertionError as e:
+            log.exception("Test failed")
             self._test_result.status = TestStatus.FAILED
-            self._test_result.message = str(e)
+            self._test_result.message = describe_exception(e)
+        except Exception as e:
+            log.exception("Test harness error")
+            self._test_result.status = TestStatus.ERROR
+            self._test_result.message = describe_exception(e)
         return self._test_result
 
     def analyze_results(self):
@@ -141,6 +210,7 @@ class TestBase:
         )
 
     def get_failure_filter(self) -> dict[str, list[Any]]:
+        self.used_failure_filter = True
         filt = self._failure_filter_registry.get(type(self).__name__)
         if filt:
             return filt
@@ -154,20 +224,9 @@ class TestBase:
         if not self._test_result.subtests:
             return self._test_result.status
 
-        if any(subtest.status.is_failure for subtest in self._test_result.subtests):
-            self._test_result.status = TestStatus.FAILED
-        elif any(
-            subtest.status == TestStatus.FAILURE_SUPPRESSED
-            for subtest in self._test_result.subtests
-        ):
-            self._test_result.status = TestStatus.FAILURE_SUPPRESSED
-        elif any(
-            subtest.status == TestStatus.PASSED
-            for subtest in self._test_result.subtests
-        ):
-            self._test_result.status = TestStatus.PASSED
-        else:
-            self._test_result.status = TestStatus.UNVERIFIED
+        self._test_result.status = most_severe_status(
+            subtest.status for subtest in self._test_result.subtests
+        )
 
         return self._test_result.status
 

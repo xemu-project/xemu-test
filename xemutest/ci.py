@@ -39,6 +39,14 @@ def log_group(title: str):
             print("::endgroup::", flush=True)
 
 
+def _escape_data(value: str) -> str:
+    return value.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+
+
+def _escape_property(value: str) -> str:
+    return _escape_data(value).replace(":", "%3A").replace(",", "%2C")
+
+
 def annotation(
     level: str,
     message: str,
@@ -66,15 +74,16 @@ def annotation(
 
     params = []
     if file:
-        params.append(f"file={file}")
+        params.append(f"file={_escape_property(str(file))}")
     if line is not None:
         params.append(f"line={line}")
     if end_line is not None:
         params.append(f"endLine={end_line}")
     if title:
-        params.append(f"title={title}")
+        params.append(f"title={_escape_property(title)}")
 
     param_str = ",".join(params)
+    message = _escape_data(message)
     if param_str:
         print(f"::{level} {param_str}::{message}", flush=True)
     else:
