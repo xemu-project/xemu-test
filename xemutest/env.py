@@ -13,6 +13,7 @@ class Environment:
     sysram: int = 64
     hard_fpu: bool = True
     failure_filter_path: Path | None = None
+    warn_on_stale_failure_filter: bool = False
 
     @property
     def video_capture_enabled(self) -> bool:

@@ -20,4 +20,5 @@ class TestXBE(XemuTestBase):
 
     def analyze_results(self):
         results_file = self.results_path / "results.txt"
-        assert results_file.read_text().strip() == "Success"
+        result = results_file.read_text().strip()
+        assert result == "Success", f"results.txt contains {result!r}, not 'Success'"
