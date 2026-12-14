@@ -36,5 +36,7 @@ extend-ignore = ["S101"]
 [tool.ruff.lint.per-file-ignores]
 # ci.py prints GitHub Actions workflow commands to stdout.
 "xemutest/ci.py" = ["T201"]
+# report.py prints the results report to stdout.
+"xemutest/report.py" = ["T201"]
 # Test modules are loaded by file name, not as a package.
 "xemutest/tests/**" = ["INP001"]

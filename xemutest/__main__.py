@@ -5,14 +5,56 @@ import logging
 import sys
 from pathlib import Path
 
-from xemutest import Environment, TestBase, ci
-from xemutest.test_base import TestResult, TestStatus
+from xemutest import Environment, TestBase, ci, report
+from xemutest.failure_filter import (
+    UNKNOWN_TEST_CLASS_MESSAGE,
+    UNUSED_BY_TEST_CLASS_MESSAGE,
+    stale_status,
+)
+from xemutest.test_base import (
+    TestResult,
+    TestStatus,
+    describe_exception,
+    load_failure_filters,
+)
 
 log = logging.getLogger(__name__)
 
 
+def _check_failure_filter_test_names(
+    failure_filter_path: Path | None,
+    all_test_names: set[str],
+    tests_ignoring_failure_filter: set[str],
+    *,
+    warn_on_stale: bool,
+) -> list[TestResult]:
+    """Returns results for failure filter entries of tests that do not use them."""
+    status = stale_status(warn_on_stale=warn_on_stale)
+    results = []
+    for test_name in load_failure_filters(failure_filter_path):
+        if test_name not in all_test_names:
+            message = UNKNOWN_TEST_CLASS_MESSAGE
+        elif test_name in tests_ignoring_failure_filter:
+            message = UNUSED_BY_TEST_CLASS_MESSAGE
+        else:
+            continue
+        results.append(
+            TestResult(
+                name=f"Failure filter: {test_name}", status=status, message=message
+            )
+        )
+    return results
+
+
 def main():
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(
+        epilog=(
+            f"Exit status: {report.EXIT_OK} if every test passed,"
+            f" {report.EXIT_TEST_FAILURES} if any test failed,"
+            f" {report.EXIT_HARNESS_ERROR} if the harness could not collect results"
+            " for any test (e.g., xemu timed out or produced no results file)."
+        )
+    )
     ap.add_argument("xemu", help="Path to the xemu binary")
     ap.add_argument("private", help="Path to private data files")
     ap.add_argument("results", help="Path to directory where results should go")
@@ -42,8 +84,14 @@ def main():
         "--failure-filter",
         help=(
             "Path to JSON test failure filter. Failures that match entries in this file will be listed as a warning "
-            "rather than a failure. Tests that pass unexpectedly will be treated as a failure."
+            "rather than a failure. Tests that pass unexpectedly will be treated as a failure, as will entries "
+            "that do not match any reported result."
         ),
+    )
+    ap.add_argument(
+        "--warn-on-stale-failure-filter",
+        action="store_true",
+        help="Report failure filter entries that do not match any reported result as a warning instead of a failure.",
     )
     ap.add_argument(
         "--ci-summary-omit-innermost-passed-subtests",
@@ -58,10 +106,6 @@ def main():
     logging.basicConfig(level=logging.DEBUG if args.verbose else logging.INFO)
     logging.getLogger("pyfatx").setLevel(logging.WARNING)
 
-    # Add GitHub Actions annotation handler for warnings/errors
-    if ci.is_github_actions():
-        logging.getLogger().addHandler(ci.GitHubActionsHandler())
-
     this_dir = Path(__file__).resolve().parent
     xemu_path = Path(args.xemu).expanduser().resolve()
     private_path = Path(args.private).expanduser().resolve()
@@ -69,6 +113,11 @@ def main():
         Path(args.data).expanduser().resolve() if args.data else (this_dir / "data")
     )
     ffmpeg_path = Path(args.ffmpeg).expanduser().resolve() if args.ffmpeg else None
+    failure_filter_path = (
+        Path(args.failure_filter).expanduser().resolve()
+        if args.failure_filter
+        else None
+    )
 
     # Validate required paths
     errors = []
@@ -80,13 +129,17 @@ def main():
         errors.append(f"Test data directory not found: {test_data_root}")
     if ffmpeg_path and not ffmpeg_path.is_file():
         errors.append(f"ffmpeg binary not found: {ffmpeg_path}")
+    if failure_filter_path and not failure_filter_path.is_file():
+        errors.append(f"Failure filter not found: {failure_filter_path}")
     if errors:
         for error in errors:
             log.error(error)
-        sys.exit(1)
+            ci.error(error)
+        sys.exit(report.EXIT_HARNESS_ERROR)
 
     tests = []
-    result = True
+    # All test class names, including any excluded by --only.
+    all_test_names = set()
 
     only_filter = set(args.only) if args.only else None
 
@@ -103,6 +156,7 @@ def main():
                 and issubclass(test_class, TestBase)
                 and test_class is not TestBase
             ):
+                all_test_names.add(test_name)
                 if only_filter and test_name not in only_filter:
                     continue
                 tests.append((test_name, test_class))
@@ -117,10 +171,14 @@ def main():
         require_mcpx=not args.no_mcpx,
         sysram=args.sysram,
         hard_fpu=not args.no_hard_fpu,
-        failure_filter_path=args.failure_filter,
+        failure_filter_path=failure_filter_path,
+        warn_on_stale_failure_filter=args.warn_on_stale_failure_filter,
     )
 
     test_results_summary: dict[str, TestResult] = {}
+    # Names of tests that ran without a harness error but never looked up their
+    # failure filter entries.
+    tests_ignoring_failure_filter = set()
 
     for i, (test_name, test_cls) in enumerate(tests):
         test_results = results_root / test_name
@@ -131,20 +189,38 @@ def main():
                 test = test_cls(test_env, test_results, test_data)
                 test_result = test.run()
                 log.info("Test %d - %s: Finished", i, test_name)
-                test_results_summary[test_name] = test_result
-                if not test_result.ok:
-                    result = False
-            except BaseException:
-                log.exception("Test %d - %s: Failed", i, test_name)
-                test_results_summary[test_name] = TestResult(
-                    name=test_name, status=TestStatus.FAILED
+                if (
+                    not test.used_failure_filter
+                    and test_result.status != TestStatus.ERROR
+                ):
+                    tests_ignoring_failure_filter.add(test_name)
+            except Exception as e:
+                log.exception("Test %d - %s: Harness error", i, test_name)
+                test_result = TestResult(
+                    name=test_name,
+                    status=TestStatus.ERROR,
+                    message=describe_exception(e),
                 )
-                result = False
+            test_results_summary[test_name] = test_result
+        # Printed outside the group so that the verdict is visible when collapsed.
+        report.print_test_verdict(i, test_result)
+
+    all_results = list(test_results_summary.values())
+    all_results.extend(
+        _check_failure_filter_test_names(
+            failure_filter_path,
+            all_test_names,
+            tests_ignoring_failure_filter,
+            warn_on_stale=args.warn_on_stale_failure_filter,
+        )
+    )
+    report.print_final_report(all_results)
 
     # Write job summary for GitHub Actions
     if ci.is_github_actions():
         summary = ci.JobSummary()
         summary.add_heading("xemu Test Results")
+        summary.add_paragraph(f"**Overall: {report.overall_verdict(all_results)}**")
 
         def format_status(r: TestResult) -> str:
             match r.status:
@@ -152,6 +228,8 @@ def main():
                     return "✅ Passed"
                 case TestStatus.FAILED:
                     return "❌ Failed"
+                case TestStatus.ERROR:
+                    return "💥 Harness error"
                 case TestStatus.UNVERIFIED:
                     return "⚠️ Unverified"
                 case TestStatus.RUNNING:
@@ -160,6 +238,10 @@ def main():
                     return "⚠️ Failure suppressed by failure filter"
                 case TestStatus.UNEXPECTED_FILTER_MISMATCH:
                     return "❌ Test state does not match failure filter expectation"
+                case TestStatus.EXPECTED_FAILURE_NOT_OBSERVED:
+                    return "❌ Expected failure not observed; update the failure filter"
+                case TestStatus.EXPECTED_FAILURE_NOT_OBSERVED_WARNING:
+                    return "⚠️ Expected failure not observed; update the failure filter"
 
         def collect_rows(
             test_result: TestResult, parent_path: str = ""
@@ -195,13 +277,13 @@ def main():
 
         # Build rows including subtests
         rows: list[list[str]] = []
-        for test_result in test_results_summary.values():
+        for test_result in all_results:
             rows.extend(collect_rows(test_result))
 
         summary.add_table(headers=["Test", "Status", "Duration", "Details"], rows=rows)
         summary.write()
 
-    sys.exit(0 if result else 1)
+    sys.exit(report.exit_code(all_results))
 
 
 if __name__ == "__main__":
