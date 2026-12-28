@@ -70,11 +70,11 @@ jobs:
           draft: false
           files: ./dist/*.whl
       - name: Drop outdated wheels
-        uses: dev-drprasad/delete-older-releases@dfbe6be2a006e9475dfcbe5b8d201f1824c2a9fe # v0.3.4
         if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/master' }}
-        with:
-          keep_latest: 1
-          delete_tag_pattern: wheel-
-          delete_tags: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 .github/scripts/drop_outdated_wheels.py \
+            --repo "${{ github.repository }}" \
+            --prefix "wheel-" \
+            --keep 5
